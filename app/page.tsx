@@ -18,6 +18,7 @@ import {
   Shuffle,
   SkipBack,
   SkipForward,
+  Upload,
   Volume2,
   Youtube,
 } from 'lucide-react';
@@ -207,6 +208,13 @@ export default function Home() {
           />
           <div className="profile">
             <span>ผู้ฟังส่วนตัว</span>
+            <Link
+              href="/admin"
+              className="mobile-admin-btn"
+              aria-label="จัดการเพลง"
+            >
+              <Upload size={18} />
+            </Link>
             <span className="avatar">P</span>
           </div>
         </header>

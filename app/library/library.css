@@ -1,1 +1,166 @@
-.page-title{font-size:44px;margin:8px 0}.library-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:32px 0 54px}.library-card{display:flex;align-items:center;gap:14px;text-align:left;padding:18px;border:1px solid var(--line);border-radius:14px;background:#12131b}.library-card:hover{background:#1b1a26;border-color:#5d4a9d}.library-card.active-card{border-color:#a78bfa;background:#1e1b2e}.library-card-icon{display:grid;place-items:center;width:66px;height:66px;border-radius:10px;font-size:30px;flex-shrink:0}.library-card h2{font-size:16px;margin:0 0 5px}.library-card p,.library-card span{display:block;color:var(--muted);font-size:12px;margin:0}.library-card span{margin-top:8px}.library-card>svg{margin-left:auto}.library-list{display:grid;gap:5px}.library-row{display:grid;grid-template-columns:35px 45px 1fr 25px;align-items:center;gap:12px;padding:8px 12px;border-radius:8px;text-align:left;color:#aaa;cursor:pointer}.library-like{background:transparent;border:0;color:inherit;display:grid;place-items:center;cursor:pointer;padding:4px}.library-row:hover,.library-row.selected{background:#1b1a26;color:#fff}.library-row-info strong,.library-row-info small{display:block}.library-row-info strong{font-size:14px}.library-row-info small{font-size:12px;color:var(--muted);margin-top:4px}.library-row .mini-cover{width:40px;height:40px;font-size:20px}@media(max-width:800px){.library-cards{grid-template-columns:1fr}.page-title{font-size:34px}}
+.page-title {
+  font-size: 44px;
+  margin: 8px 0;
+}
+
+.library-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin: 32px 0 54px;
+}
+
+.library-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  text-align: left;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #12131b;
+  min-width: 0;
+}
+
+.library-card:hover {
+  background: #1b1a26;
+  border-color: #5d4a9d;
+}
+
+.library-card.active-card {
+  border-color: #a78bfa;
+  background: #1e1b2e;
+}
+
+.library-card > div:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+}
+
+.library-card-icon {
+  display: grid;
+  place-items: center;
+  width: 66px;
+  height: 66px;
+  border-radius: 10px;
+  font-size: 30px;
+  flex-shrink: 0;
+}
+
+.library-card h2 {
+  font-size: 16px;
+  margin: 0 0 5px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.library-card p,
+.library-card span {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+  margin: 0;
+}
+
+.library-card span {
+  margin-top: 8px;
+}
+
+.library-card > svg {
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+.library-list {
+  display: grid;
+  gap: 5px;
+}
+
+.library-row {
+  display: grid;
+  grid-template-columns: 35px 45px minmax(0, 1fr) 40px;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  text-align: left;
+  color: #aaa;
+  cursor: pointer;
+}
+
+.library-like {
+  background: transparent;
+  border: 0;
+  color: inherit;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  padding: 4px;
+  min-width: 40px;
+  min-height: 40px;
+}
+
+.library-row:hover,
+.library-row.selected {
+  background: #1b1a26;
+  color: #fff;
+}
+
+.library-row-info {
+  min-width: 0;
+  overflow: hidden;
+}
+
+.library-row-info strong,
+.library-row-info small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.library-row-info strong {
+  font-size: 14px;
+}
+
+.library-row-info small {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+.library-row .mini-cover {
+  width: 40px;
+  height: 40px;
+  font-size: 20px;
+}
+
+@media (max-width: 800px) {
+  .library-cards {
+    grid-template-columns: 1fr;
+  }
+  .page-title {
+    font-size: 34px;
+  }
+}
+
+@media (max-width: 620px) {
+  .library-cards {
+    gap: 10px;
+    margin: 18px 0 28px;
+  }
+  .library-card {
+    padding: 14px;
+  }
+  .library-card-icon {
+    width: 56px;
+    height: 56px;
+    font-size: 26px;
+  }
+  .library-row {
+    grid-template-columns: 28px 42px minmax(0, 1fr) 40px;
+    gap: 10px;
+    padding: 8px 6px;
+  }
+}
