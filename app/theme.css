@@ -1,5 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap');
-
 html, body {
   font-family: 'Manrope', 'Noto Sans Thai', Arial, sans-serif;
 }
@@ -953,11 +951,16 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 
 .lyrics-panel {
   margin-top: 26px;
-  background: #0b0b10aa;
+  background: color-mix(in srgb, var(--player-accent, #7c3aed) 24%, #0f1018);
+  border: 1px solid #ffffff14;
   border-radius: 20px;
   padding: 20px 22px;
   max-height: 230px;
   overflow: auto;
+}
+
+.mini-progress-bar {
+  display: none;
 }
 
 .lyrics-header {
@@ -1205,7 +1208,28 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   }
 }
 
-@media (max-width: 800px) {
+@media (min-width: 621px) and (max-width: 800px) {
+  .sidebar {
+    width: 70px;
+    padding: 22px 10px;
+  }
+  .brand,
+  .nav-link,
+  .playlist-link,
+  .section-label {
+    font-size: 0;
+    justify-content: center;
+  }
+  .section-label svg {
+    display: block;
+  }
+  .content-scroll {
+    padding: 28px 20px 115px;
+  }
+  .topbar {
+    padding: 0 20px;
+    gap: 10px;
+  }
   .search-input {
     flex: 1;
     min-width: 0;
@@ -1214,11 +1238,42 @@ button:focus-visible, a:focus-visible, input:focus-visible {
     color: #fff;
     font-size: 16px;
   }
-  .topbar {
-    gap: 10px;
-  }
   .profile span:not(.avatar) {
     display: none;
+  }
+  .track-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .hero {
+    padding: 28px 25px;
+  }
+  .hero-orb {
+    right: -220px;
+  }
+  .now-playing {
+    min-width: 0;
+    width: auto;
+    flex: 1;
+  }
+  .now-playing div:nth-child(2) {
+    min-width: 0;
+    overflow: hidden;
+  }
+  .now-playing strong,
+  .now-playing span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .now-playing > svg,
+  .volume {
+    display: none;
+  }
+  .player {
+    padding: 0 15px;
+  }
+  .player-controls {
+    width: 58%;
   }
 }
 
@@ -1234,14 +1289,14 @@ button:focus-visible, a:focus-visible, input:focus-visible {
     width: 100%;
     height: calc(60px + env(safe-area-inset-bottom));
     z-index: 30;
-    padding: 4px 6px env(safe-area-inset-bottom);
+    padding: 6px 4px env(safe-area-inset-bottom);
     border-right: 0;
-    border-top: 1px solid var(--line);
+    border-top: 1px solid #ffffff12;
     display: flex;
     flex-direction: row;
     align-items: center;
-    background: #0b0c11f7;
-    backdrop-filter: blur(18px);
+    background: linear-gradient(180deg, rgba(10, 10, 16, 0.94), rgba(8, 9, 13, 0.99));
+    backdrop-filter: blur(20px);
     gap: 0;
   }
   .sidebar .brand,
@@ -1252,27 +1307,30 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   .sidebar .nav-group {
     display: grid;
     grid-auto-flow: column;
-    grid-auto-columns: 1fr;
+    grid-auto-columns: minmax(0, 1fr);
     align-items: center;
     width: 100%;
     height: 100%;
-    gap: 2px;
+    gap: 0;
   }
-  .sidebar .nav-link {
+  .sidebar .nav-link,
+  .sidebar .nav-link:hover,
+  .sidebar .nav-link:active {
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 3px;
+    gap: 4px;
     min-height: 46px;
     min-width: 0;
     padding: 4px 2px;
     font-size: 10px;
     font-weight: 500;
     line-height: 1.1;
-    color: #a7a9b5;
+    color: #8f93a3;
     white-space: nowrap;
-    border-radius: 10px;
+    background: transparent;
+    border-radius: 0;
     box-shadow: none;
     transform: none;
   }
@@ -1282,29 +1340,33 @@ button:focus-visible, a:focus-visible, input:focus-visible {
     text-overflow: ellipsis;
     max-width: 100%;
   }
-  .sidebar .nav-link.active {
-    background: #29263a;
-    color: #fff;
+  .sidebar .nav-link.active,
+  .sidebar .nav-link.active:hover {
+    background: transparent;
+    color: #ffffff;
+    font-weight: 700;
   }
   .sidebar .nav-link svg {
-    width: 20px;
-    height: 20px;
+    width: 22px;
+    height: 22px;
     flex-shrink: 0;
   }
   .mobile-admin-btn {
     display: grid;
+    width: 36px;
+    height: 36px;
   }
   .content-area {
     padding-bottom: 0;
   }
   .content-scroll {
-    padding: 16px 14px calc(144px + env(safe-area-inset-bottom));
+    padding: 14px 14px calc(144px + env(safe-area-inset-bottom));
   }
   .topbar {
     position: sticky;
     top: 0;
     z-index: 15;
-    height: 60px;
+    height: 56px;
     padding: 0 12px;
     gap: 8px;
     background: #0b0c11f2;
@@ -1317,10 +1379,11 @@ button:focus-visible, a:focus-visible, input:focus-visible {
     flex: 1;
     min-width: 0;
     width: 100%;
-    height: 40px;
+    height: 38px;
     padding: 0 14px;
     font-size: 16px;
     color: #fff;
+    background: #1d1c29;
   }
   .profile {
     margin-left: 0;
@@ -1328,64 +1391,67 @@ button:focus-visible, a:focus-visible, input:focus-visible {
     flex-shrink: 0;
     font-size: 0;
   }
+  .profile span:not(.avatar) {
+    display: none;
+  }
   .profile .avatar {
     font-size: 13px;
-    width: 36px;
-    height: 36px;
+    width: 34px;
+    height: 34px;
   }
   .home-stats {
-    padding: 14px;
+    padding: 12px;
     border-radius: 16px;
     margin-bottom: 16px;
   }
   .home-stats-grid {
     gap: 8px;
-    margin-top: 12px;
+    margin-top: 10px;
   }
   .home-stat {
     padding: 10px 8px;
     text-align: center;
   }
   .home-stat strong {
-    font-size: 17px;
+    font-size: 16px;
   }
   .home-stat span {
     font-size: 11px;
   }
   .hero {
     min-height: auto;
-    padding: 22px 18px;
-    border-radius: 18px;
+    padding: 18px 16px;
+    border-radius: 16px;
     background: linear-gradient(110deg, #171326, #11121aef 68%, #1b1430);
-    margin-bottom: 20px;
+    margin-bottom: 18px;
   }
   .hero h1 {
-    font-size: clamp(28px, 8vw, 36px);
+    font-size: 26px;
     letter-spacing: -0.04em;
   }
   .hero-copy {
     font-size: 13px;
-    line-height: 1.5;
-    margin: 10px 0 16px;
+    line-height: 1.45;
+    margin: 8px 0 14px;
     max-width: 100%;
   }
   .hero-orb {
-    width: 320px;
-    height: 320px;
-    right: -180px;
+    width: 280px;
+    height: 280px;
+    right: -160px;
     top: -80px;
-    opacity: 0.25;
+    opacity: 0.24;
   }
   .section-heading {
-    margin-bottom: 12px;
+    margin-bottom: 10px;
   }
   .section-heading h2 {
-    font-size: 19px;
+    font-size: 18px;
   }
   .player-guide {
     flex-wrap: wrap;
     gap: 6px;
-    margin: 0 0 14px;
+    margin: 0 0 12px;
     overflow: visible;
   }
   .player-guide span {
@@ -1397,19 +1463,31 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   }
   .track-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
+    gap: 12px;
   }
   .track-card {
-    padding: 6px;
-    border-radius: 12px;
+    padding: 0;
+    border-radius: 10px;
+    background: transparent;
+  }
+  .track-card:hover,
+  .track-card.selected {
+    transform: none;
+    background: transparent;
+  }
+  .cover-art {
+    border-radius: 8px;
   }
   .track-card h3 {
     font-size: 13px;
-    margin: 8px 2px 2px;
+    font-weight: 600;
+    margin: 8px 0 2px;
+    padding: 0;
   }
   .track-card p {
     font-size: 11px;
-    margin: 0 2px;
+    margin: 0;
+    padding: 0;
   }
   .track-actions {
     margin-top: 6px;
@@ -1419,27 +1497,53 @@ button:focus-visible, a:focus-visible, input:focus-visible {
     display: none;
   }
   .cover-art > button {
-    width: 38px;
-    height: 38px;
+    width: 36px;
+    height: 36px;
     right: 8px;
     bottom: 8px;
   }
   .cover-art > span {
-    font-size: 13px;
+    font-size: 12px;
   }
   .player {
     position: fixed;
-    left: 0;
-    right: 0;
-    bottom: calc(60px + env(safe-area-inset-bottom));
-    height: 64px;
+    left: 8px;
+    right: 8px;
+    bottom: calc(66px + env(safe-area-inset-bottom));
+    height: 58px;
     display: flex;
     flex-wrap: nowrap;
     align-items: center;
-    padding: 6px 10px 6px 12px;
+    padding: 6px 8px 8px 10px;
     gap: 6px;
-    border-radius: 0;
-    border-top: 1px solid #262836;
+    border-radius: 10px;
+    border: 1px solid #ffffff16;
+    background: #201a34f5;
+    backdrop-filter: blur(20px);
+    box-shadow: 0 10px 28px #000a;
+    overflow: hidden;
+    z-index: 25;
+  }
+  .player::after {
+    display: none;
+  }
+  .mini-progress-bar {
+    display: block;
+    position: absolute;
+    left: 8px;
+    right: 8px;
+    bottom: 0;
+    height: 2px;
+    background: #ffffff26;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .mini-progress-bar i {
+    display: block;
+    height: 100%;
+    background: #fff;
+    border-radius: 999px;
+    transition: width 0.2s linear;
   }
   .now-playing {
     display: flex;
@@ -1447,16 +1551,22 @@ button:focus-visible, a:focus-visible, input:focus-visible {
     flex: 1;
     width: auto;
     min-width: 0;
-    height: 52px;
+    height: 44px;
     gap: 10px;
     overflow: hidden;
   }
+  .now-playing:hover {
+    opacity: 1;
+    transform: none;
+  }
   .now-playing > div:first-child {
     display: grid;
-    flex: 0 0 42px;
-    width: 42px;
-    height: 42px;
-    font-size: 18px;
+    flex: 0 0 40px;
+    width: 40px;
+    height: 40px;
+    border-radius: 6px;
+    overflow: hidden;
+    font-size: 16px;
   }
   .now-playing > div:nth-child(2) {
     display: block;
@@ -1467,6 +1577,8 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   .now-playing strong {
     display: block;
     font-size: 13px;
+    font-weight: 600;
+    color: #fff;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -1474,6 +1586,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   .now-playing span {
     display: block;
     font-size: 11px;
+    color: #c4c0d4;
     margin-top: 2px;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -1482,10 +1595,11 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   .now-playing > button {
     display: grid;
     place-items: center;
-    flex: 0 0 40px;
-    width: 40px;
-    height: 40px;
+    flex: 0 0 38px;
+    width: 38px;
+    height: 38px;
     margin-left: auto;
+    color: #d5d2e0;
   }
   .player-controls {
     display: flex;
@@ -1497,7 +1611,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   .control-row {
     display: flex;
     align-items: center;
-    gap: 4px;
+    gap: 2px;
   }
   .control-row button:nth-child(1),
   .control-row button:nth-child(2),
@@ -1507,14 +1621,18 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   .control-row button:nth-child(4) {
     display: grid;
     place-items: center;
-    width: 40px;
-    height: 40px;
+    width: 36px;
+    height: 36px;
+    color: #fff;
   }
   .play-button {
     display: grid;
     place-items: center;
-    width: 42px;
-    height: 42px;
+    width: 38px;
+    height: 38px;
+    background: transparent !important;
+    color: #fff !important;
+    box-shadow: none;
   }
   .progress,
   .volume {
@@ -1526,40 +1644,6 @@ button:focus-visible, a:focus-visible, input:focus-visible {
     width: auto;
     bottom: calc(132px + env(safe-area-inset-bottom));
     max-height: 58vh;
-  }
-  .library-mini-player {
-    left: 0;
-    right: 0;
-    bottom: calc(60px + env(safe-area-inset-bottom));
-    height: 64px;
-    padding: 6px 12px;
-    gap: 10px;
-    border-radius: 0;
-  }
-  .library-mini-info {
-    flex: 1;
-    min-width: 0;
-  }
-  .library-mini-info .mini-cover {
-    width: 42px;
-    height: 42px;
-    flex-shrink: 0;
-  }
-  .library-mini-info > span:last-child {
-    flex: 1;
-    min-width: 0;
-    overflow: hidden;
-  }
-  .library-mini-info strong,
-  .library-mini-info small {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .library-mini-play {
-    width: 42px;
-    height: 42px;
-    flex-shrink: 0;
   }
   .youtube-search {
     flex-wrap: wrap;

@@ -314,6 +314,9 @@ export function GlobalPlayer() {
             <MoreHorizontal size={18} />
           </button>
         </div>
+        <div className="mini-progress-bar" aria-hidden="true">
+          <i style={{ width: `${Math.min(100, Math.max(0, progress))}%` }} />
+        </div>
       </footer>
     </>
   );
