@@ -420,7 +420,7 @@ export default function PlayerPage() {
                         );
                       }}
                     >
-                      {match.trackName}
+                      {match.trackName} ({match.artistName})
                     </button>
                   ))}
                 </div>
