@@ -218,7 +218,6 @@
 }
 
 .delete-track {
-  margin-left: auto;
   border: 1px solid #6b2030;
   background: #2a111b;
   color: #ff9fb0;
@@ -232,6 +231,247 @@
 .delete-track:hover {
   background: #7f1d32;
   color: #fff;
+}
+
+.edit-track {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid #3f3860;
+  background: #1a1829;
+  color: #d7ccff;
+  border-radius: 10px;
+  padding: 7px 10px;
+  cursor: pointer;
+  flex-shrink: 0;
+  min-height: 36px;
+  font-size: 12px;
+}
+
+.edit-track:hover {
+  background: #2e274b;
+  color: #fff;
+}
+
+.admin-auth-bar {
+  margin-bottom: 18px;
+  padding: 16px;
+  border: 1px solid #302947;
+  border-radius: 14px;
+  background: #11121ad9;
+  display: grid;
+  gap: 10px;
+}
+
+.admin-auth-bar form {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.admin-auth-bar input {
+  flex: 1 1 180px;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid #363646;
+  border-radius: 8px;
+  background: #0b0c11;
+  color: #fff;
+  font-size: 14px;
+}
+
+.admin-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.admin-tabs button {
+  flex: 1;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid #2d2a40;
+  background: #141521;
+  color: #a4a6b5;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.admin-tabs button.active {
+  background: #292246;
+  border-color: #8b5cf6;
+  color: #fff;
+}
+
+.lrclib-box {
+  display: grid;
+  gap: 10px;
+}
+
+.lrclib-results {
+  display: grid;
+  gap: 6px;
+}
+
+.lrclib-results button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 12px;
+  border: 1px solid #2e2c42;
+  border-radius: 10px;
+  background: #151624;
+  text-align: left;
+  color: #fff;
+}
+
+.lrclib-results button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.lrclib-results button > span {
+  min-width: 0;
+  flex: 1;
+}
+
+.lrclib-results strong,
+.lrclib-results small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lrclib-results strong {
+  font-size: 13px;
+}
+
+.lrclib-results small {
+  font-size: 11px;
+  color: #9ca0af;
+}
+
+.lrclib-results em {
+  font-style: normal;
+  font-size: 10px;
+  color: #cbbdff;
+  border: 1px solid #56418f;
+  border-radius: 999px;
+  padding: 4px 8px;
+  flex-shrink: 0;
+}
+
+.batch-box {
+  display: grid;
+  gap: 14px;
+}
+
+.batch-list {
+  display: grid;
+  gap: 8px;
+  max-height: 320px;
+  overflow: auto;
+}
+
+.batch-item {
+  display: grid;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid #2b2940;
+  border-radius: 10px;
+  background: #141522;
+}
+
+.batch-inputs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.batch-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11px;
+  color: #b9a6ff;
+}
+
+.batch-status button {
+  color: #ff9fb0;
+  padding: 4px;
+}
+
+.admin-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: #05060acc;
+  backdrop-filter: blur(8px);
+  display: grid;
+  place-items: center;
+  padding: 16px;
+}
+
+.admin-modal {
+  width: min(500px, 100%);
+  max-height: 90vh;
+  overflow: auto;
+  border: 1px solid #35304f;
+  border-radius: 18px;
+  background: #12131d;
+  padding: 22px;
+}
+
+.admin-modal-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.admin-modal-head h2 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.admin-modal form {
+  display: grid;
+  gap: 14px;
+}
+
+.admin-modal label {
+  display: grid;
+  gap: 6px;
+  color: #c4c5d0;
+  font-size: 13px;
+}
+
+.admin-modal input {
+  width: 100%;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid #363646;
+  border-radius: 8px;
+  background: #0b0c11;
+  color: #fff;
+  font-size: 16px;
+}
+
+.admin-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+@media (max-width: 620px) {
+  .batch-inputs {
+    grid-template-columns: 1fr;
+  }
 }
 
 .settings-box {

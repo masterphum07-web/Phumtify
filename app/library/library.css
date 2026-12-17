@@ -89,6 +89,143 @@
   cursor: pointer;
 }
 
+.library-row.has-remove {
+  grid-template-columns: 35px 45px minmax(0, 1fr) 40px 36px;
+}
+
+.library-remove {
+  background: transparent;
+  border: 0;
+  color: #8f93a2;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  padding: 4px;
+  min-width: 36px;
+  min-height: 36px;
+}
+
+.library-remove:hover {
+  color: #ff9fb0;
+}
+
+.user-playlists-section {
+  margin: 0 0 36px;
+}
+
+.user-playlists-section .section-heading {
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.playlist-create-form {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.playlist-create-form input {
+  height: 40px;
+  border: 1px solid #2e2c42;
+  border-radius: 999px;
+  background: #141520;
+  color: #fff;
+  padding: 0 16px;
+  font-size: 14px;
+  min-width: 190px;
+}
+
+.playlist-create-form input:focus {
+  outline: none;
+  border-color: #a78bfa;
+}
+
+.user-playlists-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+.user-playlist-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #12131b;
+  cursor: pointer;
+  min-width: 0;
+}
+
+.user-playlist-card:hover {
+  background: #1b1a26;
+  border-color: #5d4a9d;
+}
+
+.user-playlist-card.active-card {
+  border-color: #a78bfa;
+  background: #1e1b2e;
+}
+
+.user-playlist-meta {
+  min-width: 0;
+  flex: 1;
+}
+
+.user-playlist-meta strong,
+.user-playlist-meta small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.user-playlist-meta strong {
+  font-size: 14px;
+}
+
+.user-playlist-meta small {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 3px;
+}
+
+.user-playlist-actions {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.user-playlist-actions button {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #1e1f2d;
+  display: grid;
+  place-items: center;
+  color: #ddd;
+}
+
+.user-playlist-actions button:hover:not(:disabled) {
+  background: #2c2844;
+  color: #fff;
+}
+
+.user-playlist-actions button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.playlist-hint {
+  color: var(--muted);
+  font-size: 13px;
+  margin: 0;
+}
+
 .library-like {
   background: transparent;
   border: 0;
@@ -162,5 +299,16 @@
     grid-template-columns: 28px 42px minmax(0, 1fr) 40px;
     gap: 10px;
     padding: 8px 6px;
+  }
+  .library-row.has-remove {
+    grid-template-columns: 26px 40px minmax(0, 1fr) 36px 34px;
+  }
+  .playlist-create-form {
+    width: 100%;
+  }
+  .playlist-create-form input {
+    flex: 1;
+    min-width: 0;
+    font-size: 16px;
   }
 }

@@ -15,6 +15,13 @@ export type Track = {
   color?: string;
 };
 
+export type Playlist = {
+  id: string;
+  name: string;
+  trackIds: string[];
+  createdAt: number;
+};
+
 type State = {
   currentTrack: Track | null;
   queue: Track[];
@@ -29,6 +36,9 @@ type State = {
   playCounts: Record<string, number>;
   listenSeconds: Record<string, number>;
   recentIds: string[];
+  playlists: Playlist[];
+  sleepEndAt: number | null;
+  queueOpen: boolean;
   playTrack: (t: Track, q?: Track[]) => void;
   togglePlay: () => void;
   setPlaying: (v: boolean) => void;
@@ -44,6 +54,12 @@ type State = {
   playNext: (t: Track) => void;
   addToQueue: (t: Track) => void;
   removeFromQueue: (id: string) => void;
+  setSleepTimer: (minutes: number | null) => void;
+  setQueueOpen: (open: boolean) => void;
+  createPlaylist: (name: string, initialTrackId?: string) => string;
+  deletePlaylist: (id: string) => void;
+  addTrackToPlaylist: (playlistId: string, trackId: string) => void;
+  removeTrackFromPlaylist: (playlistId: string, trackId: string) => void;
 };
 
 function recordTrackPlay(s: State, trackId: string) {
@@ -69,6 +85,9 @@ export const usePlayerStore = create<State>()(
       playCounts: {},
       listenSeconds: {},
       recentIds: [],
+      playlists: [],
+      sleepEndAt: null,
+      queueOpen: false,
       playTrack: (track, q = [track]) => {
         const s = get();
         const list = q.length ? q : [track];
@@ -192,6 +211,47 @@ export const usePlayerStore = create<State>()(
             queueIndex: nextIndex,
           };
         }),
+      setSleepTimer: (minutes) =>
+        set({
+          sleepEndAt: minutes && minutes > 0 ? Date.now() + minutes * 60_000 : null,
+        }),
+      setQueueOpen: (open) => set({ queueOpen: open }),
+      createPlaylist: (name, initialTrackId) => {
+        const cleanName = name.trim();
+        if (!cleanName) return '';
+        const id =
+          typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+            ? crypto.randomUUID()
+            : `pl-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+        const newPlaylist: Playlist = {
+          id,
+          name: cleanName,
+          trackIds: initialTrackId ? [initialTrackId] : [],
+          createdAt: Date.now(),
+        };
+        set((s) => ({ playlists: [newPlaylist, ...s.playlists] }));
+        return id;
+      },
+      deletePlaylist: (id) =>
+        set((s) => ({
+          playlists: s.playlists.filter((pl) => pl.id !== id),
+        })),
+      addTrackToPlaylist: (playlistId, trackId) =>
+        set((s) => ({
+          playlists: s.playlists.map((pl) =>
+            pl.id === playlistId && !pl.trackIds.includes(trackId)
+              ? { ...pl, trackIds: [...pl.trackIds, trackId] }
+              : pl,
+          ),
+        })),
+      removeTrackFromPlaylist: (playlistId, trackId) =>
+        set((s) => ({
+          playlists: s.playlists.map((pl) =>
+            pl.id === playlistId
+              ? { ...pl, trackIds: pl.trackIds.filter((id) => id !== trackId) }
+              : pl,
+          ),
+        })),
     }),
     {
       name: 'phumtify-player',
@@ -206,6 +266,7 @@ export const usePlayerStore = create<State>()(
         playCounts: state.playCounts,
         listenSeconds: state.listenSeconds,
         recentIds: state.recentIds,
+        playlists: state.playlists,
       }),
     },
   ),

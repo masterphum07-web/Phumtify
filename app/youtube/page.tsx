@@ -3,6 +3,7 @@
 import { FormEvent, useState } from 'react';
 import Link from 'next/link';
 import { Clipboard, Home, Library, Play, Search, Youtube } from 'lucide-react';
+import { usePlayerStore } from '../../lib/player-store';
 
 type Result = {
   id: { videoId: string };
@@ -59,6 +60,7 @@ export default function YouTubePage() {
       return;
     }
     setSelected(id);
+    usePlayerStore.getState().setPlaying(false);
     setMessage('พร้อมเล่นเพลงแล้ว');
   };
 
@@ -67,6 +69,7 @@ export default function YouTubePage() {
     const linkId = extractVideoId(searchQuery);
     if (linkId) {
       setSelected(linkId);
+      usePlayerStore.getState().setPlaying(false);
       setMessage('พร้อมเล่นเพลงแล้ว');
       return;
     }
@@ -179,6 +182,7 @@ export default function YouTubePage() {
                 key={item.id.videoId}
                 onClick={() => {
                   setSelected(item.id.videoId);
+                  usePlayerStore.getState().setPlaying(false);
                   setMessage('พร้อมเล่นเพลงแล้ว');
                 }}
               >

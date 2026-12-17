@@ -6,14 +6,16 @@ import {
   Home,
   Library,
   ListMusic,
-  Pause,
   Play,
+  Plus,
   Search,
+  Trash2,
   Upload,
+  X,
   Youtube,
 } from 'lucide-react';
 import type { Track } from '../../lib/player-store';
-import { useEffect, useMemo, useState } from 'react';
+import { FormEvent, useEffect, useMemo, useState } from 'react';
 import { usePlayerStore } from '../../lib/player-store';
 import { supabase } from '../../lib/supabase';
 import './library.css';
@@ -40,6 +42,8 @@ export default function LibraryPage() {
   const [error, setError] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [activeCollection, setActiveCollection] = useState<CollectionKey>('all');
+  const [activePlaylistId, setActivePlaylistId] = useState<string | null>(null);
+  const [playlistName, setPlaylistName] = useState('');
   const [reloadTick, setReloadTick] = useState(0);
 
   useEffect(() => {
@@ -90,11 +94,13 @@ export default function LibraryPage() {
 
   const playTrack = usePlayerStore((s) => s.playTrack);
   const current = usePlayerStore((s) => s.currentTrack);
-  const isPlaying = usePlayerStore((s) => s.isPlaying);
-  const togglePlay = usePlayerStore((s) => s.togglePlay);
   const likedIds = usePlayerStore((s) => s.likedIds);
   const recentIds = usePlayerStore((s) => s.recentIds);
+  const playlists = usePlayerStore((s) => s.playlists);
   const toggleLike = usePlayerStore((s) => s.toggleLike);
+  const createPlaylist = usePlayerStore((s) => s.createPlaylist);
+  const deletePlaylist = usePlayerStore((s) => s.deletePlaylist);
+  const removeTrackFromPlaylist = usePlayerStore((s) => s.removeTrackFromPlaylist);
 
   const byId = useMemo(
     () => Object.fromEntries(tracks.map((track) => [track.id, track])),
@@ -124,6 +130,18 @@ export default function LibraryPage() {
     [tracks],
   );
 
+  const activePlaylist = useMemo(
+    () => playlists.find((pl) => pl.id === activePlaylistId) ?? null,
+    [playlists, activePlaylistId],
+  );
+
+  const playlistTracks = useMemo(() => {
+    if (!activePlaylist) return [];
+    return activePlaylist.trackIds
+      .map((id) => byId[id])
+      .filter((track): track is Track => Boolean(track));
+  }, [activePlaylist, byId]);
+
   const cards = [
     {
       id: 'liked' as const,
@@ -151,8 +169,9 @@ export default function LibraryPage() {
     },
   ];
 
-  const collectionTracks =
-    activeCollection === 'liked'
+  const collectionTracks = activePlaylist
+    ? playlistTracks
+    : activeCollection === 'liked'
       ? likedTracks
       : activeCollection === 'recent'
         ? recentTracks
@@ -167,6 +186,17 @@ export default function LibraryPage() {
       `${track.title} ${track.artist} ${track.album ?? ''}`.toLowerCase().includes(q),
     );
   }, [collectionTracks, searchQuery]);
+
+  const handleCreatePlaylist = (e: FormEvent) => {
+    e.preventDefault();
+    if (!playlistName.trim()) return;
+    const id = createPlaylist(playlistName);
+    setPlaylistName('');
+    if (id) {
+      setActiveCollection('all');
+      setActivePlaylistId(id);
+    }
+  };
 
   return (
     <div className="app-shell">
@@ -225,6 +255,26 @@ export default function LibraryPage() {
           >
             เพลงฟังตอนทำงาน
           </button>
+          {playlists.slice(0, 5).map((pl) => {
+            const list = pl.trackIds
+              .map((id) => byId[id])
+              .filter((t): t is Track => Boolean(t));
+            return (
+              <button
+                key={pl.id}
+                className="playlist-link"
+                type="button"
+                onClick={() => {
+                  setActivePlaylistId(pl.id);
+                  setActiveCollection('all');
+                  if (list[0]) playTrack(list[0], list);
+                }}
+              >
+                <ListMusic size={14} />
+                {pl.name}
+              </button>
+            );
+          })}
         </div>
         <Link className="nav-link" href="/admin">
           <Upload size={20} />
@@ -252,10 +302,12 @@ export default function LibraryPage() {
             {cards.map((card) => (
               <button
                 type="button"
-                className={`library-card ${activeCollection === card.id ? 'active-card' : ''}`}
+                className={`library-card ${!activePlaylist && activeCollection === card.id ? 'active-card' : ''}`}
                 key={card.title}
                 onClick={() => {
-                  const nextCollection = activeCollection === card.id ? 'all' : card.id;
+                  const nextCollection =
+                    !activePlaylist && activeCollection === card.id ? 'all' : card.id;
+                  setActivePlaylistId(null);
                   setActiveCollection(nextCollection);
                   if (nextCollection !== 'all' && card.tracks.length > 0) {
                     playTrack(card.tracks[0], card.tracks);
@@ -274,17 +326,107 @@ export default function LibraryPage() {
               </button>
             ))}
           </div>
+
+          <section className="user-playlists-section">
+            <div className="section-heading">
+              <div>
+                <p className="eyebrow">CUSTOM PLAYLISTS</p>
+                <h2>เพลย์ลิสต์ของคุณ</h2>
+              </div>
+              <form className="playlist-create-form" onSubmit={handleCreatePlaylist}>
+                <input
+                  value={playlistName}
+                  onChange={(e) => setPlaylistName(e.target.value)}
+                  placeholder="ชื่อเพลย์ลิสต์ใหม่..."
+                />
+                <button type="submit" className="primary-button">
+                  <Plus size={15} />
+                  สร้างเพลย์ลิสต์
+                </button>
+              </form>
+            </div>
+            {playlists.length ? (
+              <div className="user-playlists-grid">
+                {playlists.map((pl) => {
+                  const list = pl.trackIds
+                    .map((id) => byId[id])
+                    .filter((t): t is Track => Boolean(t));
+                  const isActive = activePlaylistId === pl.id;
+                  return (
+                    <div
+                      key={pl.id}
+                      role="button"
+                      tabIndex={0}
+                      className={`user-playlist-card ${isActive ? 'active-card' : ''}`}
+                      onClick={() => {
+                        setActiveCollection('all');
+                        setActivePlaylistId(isActive ? null : pl.id);
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          setActiveCollection('all');
+                          setActivePlaylistId(isActive ? null : pl.id);
+                        }
+                      }}
+                    >
+                      <div className="user-playlist-meta">
+                        <strong>{pl.name}</strong>
+                        <small>{list.length} เพลง</small>
+                      </div>
+                      <div className="user-playlist-actions">
+                        <button
+                          type="button"
+                          aria-label={`เล่นเพลย์ลิสต์ ${pl.name}`}
+                          disabled={!list.length}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            if (list[0]) playTrack(list[0], list);
+                          }}
+                        >
+                          <Play size={15} fill="currentColor" />
+                        </button>
+                        <button
+                          type="button"
+                          aria-label={`ลบเพลย์ลิสต์ ${pl.name}`}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            if (activePlaylistId === pl.id) setActivePlaylistId(null);
+                            deletePlaylist(pl.id);
+                          }}
+                        >
+                          <Trash2 size={15} />
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            ) : (
+              <p className="playlist-hint">
+                ยังไม่มีเพลย์ลิสต์ที่สร้างเอง — สร้างด้านบนหรือเพิ่มเพลงจากหน้า Player ได้เลย
+              </p>
+            )}
+          </section>
+
           <div className="section-heading">
             <div>
               <p className="eyebrow">ALL TRACKS</p>
-              <h2>{collectionTitles[activeCollection]}</h2>
+              <h2>
+                {activePlaylist
+                  ? activePlaylist.name
+                  : collectionTitles[activeCollection]}
+              </h2>
             </div>
             <div style={{ display: 'flex', gap: 14, alignItems: 'center' }}>
-              {activeCollection !== 'all' && (
+              {(activeCollection !== 'all' || activePlaylist) && (
                 <button
                   className="text-button"
                   type="button"
-                  onClick={() => setActiveCollection('all')}
+                  onClick={() => {
+                    setActiveCollection('all');
+                    setActivePlaylistId(null);
+                  }}
                 >
                   ดูทั้งหมด
                 </button>
@@ -323,7 +465,7 @@ export default function LibraryPage() {
                   <div
                     role="button"
                     tabIndex={0}
-                    className={`library-row ${current?.id === track.id ? 'selected' : ''}`}
+                    className={`library-row ${current?.id === track.id ? 'selected' : ''} ${activePlaylist ? 'has-remove' : ''}`}
                     key={track.id}
                     onClick={() => playTrack(track, displayedTracks)}
                     onKeyDown={(e) => {
@@ -356,6 +498,19 @@ export default function LibraryPage() {
                     >
                       <Heart size={16} fill={isLiked ? 'currentColor' : 'none'} />
                     </button>
+                    {activePlaylist && (
+                      <button
+                        type="button"
+                        className="library-remove"
+                        aria-label={`ลบ ${track.title} ออกจากเพลย์ลิสต์`}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          removeTrackFromPlaylist(activePlaylist.id, track.id);
+                        }}
+                      >
+                        <X size={16} />
+                      </button>
+                    )}
                   </div>
                 );
               })
@@ -376,31 +531,6 @@ export default function LibraryPage() {
           </div>
         </section>
       </main>
-      {current && (
-        <footer className="library-mini-player">
-          <Link href="/player" className="library-mini-info">
-            <span className={`mini-cover ${current.coverUrl ? '' : 'no-cover'}`}>
-              {current.coverUrl ? <img src={current.coverUrl} alt="" /> : '♪'}
-            </span>
-            <span>
-              <strong>{current.title}</strong>
-              <small>{current.artist}</small>
-            </span>
-          </Link>
-          <button
-            type="button"
-            className="library-mini-play"
-            onClick={togglePlay}
-            aria-label={isPlaying ? 'หยุดเพลง' : 'เล่นเพลง'}
-          >
-            {isPlaying ? (
-              <Pause size={20} fill="currentColor" />
-            ) : (
-              <Play size={20} fill="currentColor" />
-            )}
-          </button>
-        </footer>
-      )}
     </div>
   );
 }

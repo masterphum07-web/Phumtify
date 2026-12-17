@@ -11,7 +11,9 @@ export function AudioEngine() {
   const volume = usePlayerStore((state) => state.volume);
   const currentTime = usePlayerStore((state) => state.currentTime);
   const repeatMode = usePlayerStore((state) => state.repeatMode);
-  const { setPlaying, next, previous, seek, setProgress, addListen } = usePlayerStore();
+  const sleepEndAt = usePlayerStore((state) => state.sleepEndAt);
+  const { setPlaying, next, previous, seek, setProgress, addListen, setSleepTimer } =
+    usePlayerStore();
 
   useEffect(() => {
     const audio = audioRef.current;
@@ -108,6 +110,59 @@ export function AudioEngine() {
     const timer = window.setInterval(() => addListen(track.id, 1), 1000);
     return () => window.clearInterval(timer);
   }, [isPlaying, track, addListen]);
+
+  useEffect(() => {
+    if (!sleepEndAt) return;
+    const check = () => {
+      if (Date.now() >= sleepEndAt) {
+        setPlaying(false);
+        setSleepTimer(null);
+      }
+    };
+    check();
+    const timer = window.setInterval(check, 1000);
+    return () => window.clearInterval(timer);
+  }, [sleepEndAt, setPlaying, setSleepTimer]);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+
+      const state = usePlayerStore.getState();
+      if (e.code === 'Space') {
+        if (!state.currentTrack) return;
+        e.preventDefault();
+        state.togglePlay();
+      } else if (e.key === 'ArrowRight') {
+        if (!state.currentTrack) return;
+        e.preventDefault();
+        state.seek(Math.min(state.duration || 0, state.currentTime + 5));
+      } else if (e.key === 'ArrowLeft') {
+        if (!state.currentTrack) return;
+        e.preventDefault();
+        state.seek(Math.max(0, state.currentTime - 5));
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        state.setVolume(state.volume + 0.05);
+      } else if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        state.setVolume(state.volume - 0.05);
+      }
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
 
   return <audio ref={audioRef} preload="metadata" aria-hidden="true" />;
 }

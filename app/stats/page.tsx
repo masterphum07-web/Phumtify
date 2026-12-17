@@ -56,6 +56,12 @@ export default function StatsPage() {
   const totalPlays = Object.values(counts).reduce((a, b) => a + b, 0);
   const totalSeconds = Object.values(seconds).reduce((a, b) => a + b, 0);
   const max = Math.max(1, ...rows.map((r) => r.plays));
+  const artistPlays = rows.reduce<Record<string, number>>((acc, row) => {
+    const name = row.track.artist;
+    acc[name] = (acc[name] ?? 0) + row.plays;
+    return acc;
+  }, {});
+  const topArtist = Object.entries(artistPlays).sort((a, b) => b[1] - a[1])[0];
   const fmt = (n: number) =>
     n < 60
       ? `${Math.round(n)} วินาที`
@@ -102,6 +108,29 @@ export default function StatsPage() {
               กลับหน้าหลัก
             </Link>
           </div>
+          {rows.length > 0 && (
+            <section className="analytics-card wrapped-card">
+              <p className="eyebrow">PHUMTIFY WRAPPED</p>
+              <h2>สรุปไฮไลท์ของคุณ</h2>
+              <div className="wrapped-grid">
+                <div>
+                  <small>เพลงโปรดอันดับ 1</small>
+                  <strong>{rows[0].track.title}</strong>
+                  <span>{rows[0].plays} ครั้ง</span>
+                </div>
+                <div>
+                  <small>ศิลปินที่ฟังบ่อยสุด</small>
+                  <strong>{topArtist?.[0] ?? rows[0].track.artist}</strong>
+                  <span>{topArtist?.[1] ?? rows[0].plays} ครั้ง</span>
+                </div>
+                <div>
+                  <small>เวลารวมทั้งหมด</small>
+                  <strong>{fmt(totalSeconds)}</strong>
+                  <span>จาก {totalPlays} ครั้งที่เปิด</span>
+                </div>
+              </div>
+            </section>
+          )}
           <div className="stats-kpi-grid">
             <div className="stat-card">
               <Play size={20} />
