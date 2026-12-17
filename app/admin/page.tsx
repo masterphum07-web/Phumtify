@@ -12,11 +12,13 @@ import {
   Pencil,
   Search,
   Settings,
+  Sparkles,
   UploadCloud,
   X,
 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { LrcLibResult, searchLrcLib } from '@/lib/lrclib';
+import { ItunesTrack, fetchCoverAsFile, searchItunes } from '@/lib/itunes';
 import './admin.css';
 import './compact.css';
 
@@ -37,6 +39,8 @@ type BatchItem = {
   artist: string;
   status: 'pending' | 'uploading' | 'done' | 'error';
   error?: string;
+  coverFile?: File | null;
+  coverUrl?: string | null;
 };
 
 const categorize = (track: AdminTrack) => {
@@ -81,7 +85,10 @@ export default function AdminPage() {
   const [showAllTracks, setShowAllTracks] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
 
-  // LRCLIB state (single upload)
+  // iTunes & LRCLIB state (single upload)
+  const [itunesResults, setItunesResults] = useState<ItunesTrack[]>([]);
+  const [itunesBusy, setItunesBusy] = useState(false);
+  const [itunesMsg, setItunesMsg] = useState('');
   const [lrcResults, setLrcResults] = useState<LrcLibResult[]>([]);
   const [lrcBusy, setLrcBusy] = useState(false);
   const [lrcSearchMsg, setLrcSearchMsg] = useState('');
@@ -89,6 +96,7 @@ export default function AdminPage() {
   // Batch upload state
   const [batchItems, setBatchItems] = useState<BatchItem[]>([]);
   const [batchBusy, setBatchBusy] = useState(false);
+  const [batchMetaBusy, setBatchMetaBusy] = useState(false);
   const [batchMessage, setBatchMessage] = useState('');
   const batchInputRef = useRef<HTMLInputElement>(null);
 
@@ -97,11 +105,14 @@ export default function AdminPage() {
   const [editTitle, setEditTitle] = useState('');
   const [editArtist, setEditArtist] = useState('');
   const [editCover, setEditCover] = useState<File | null>(null);
+  const [editCoverPreview, setEditCoverPreview] = useState<string | null>(null);
   const [editLrc, setEditLrc] = useState<File | null>(null);
   const [editBusy, setEditBusy] = useState(false);
   const [editMessage, setEditMessage] = useState('');
   const [editLrcResults, setEditLrcResults] = useState<LrcLibResult[]>([]);
   const [editLrcBusy, setEditLrcBusy] = useState(false);
+  const [editItunesResults, setEditItunesResults] = useState<ItunesTrack[]>([]);
+  const [editItunesBusy, setEditItunesBusy] = useState(false);
 
   // Optional Supabase Auth state
   const [sessionEmail, setSessionEmail] = useState<string | null>(null);
@@ -177,6 +188,12 @@ export default function AdminPage() {
     };
   }, [coverPreview]);
 
+  useEffect(() => {
+    return () => {
+      if (editCoverPreview) URL.revokeObjectURL(editCoverPreview);
+    };
+  }, [editCoverPreview]);
+
   const categories = useMemo(
     () =>
       tracks.reduce<Record<string, number>>((acc, track) => {
@@ -227,6 +244,58 @@ export default function AdminPage() {
       return file ? URL.createObjectURL(file) : null;
     });
   };
+
+  const handleEditCoverChange = (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0] || null;
+    setEditCover(file);
+    setEditCoverPreview((prev) => {
+      if (prev) URL.revokeObjectURL(prev);
+      return file ? URL.createObjectURL(file) : null;
+    });
+  };
+
+  async function handleSearchItunes() {
+    if (!title.trim()) {
+      setItunesMsg('กรุณากรอกชื่อเพลงก่อนค้นหา');
+      return;
+    }
+    setItunesBusy(true);
+    setItunesMsg('');
+    setItunesResults([]);
+    try {
+      const results = await searchItunes(title, artist);
+      setItunesResults(results);
+      if (!results.length) {
+        setItunesMsg('ไม่พบเพลงใน iTunes');
+      }
+    } catch (err) {
+      setItunesMsg(
+        err instanceof Error ? err.message : 'ค้นหา iTunes ไม่สำเร็จ',
+      );
+    } finally {
+      setItunesBusy(false);
+    }
+  }
+
+  async function applyItunesResult(item: ItunesTrack) {
+    setTitle(item.trackName);
+    setArtist(item.artistName);
+    setItunesResults([]);
+    setItunesMsg('กำลังดาวน์โหลดรูปปก HD...');
+    try {
+      const file = await fetchCoverAsFile(item.artworkUrl, `${item.trackId}.jpg`);
+      setCover(file);
+      setCoverPreview((prev) => {
+        if (prev) URL.revokeObjectURL(prev);
+        return URL.createObjectURL(file);
+      });
+      setItunesMsg(`ดึงปก HD และข้อมูลจาก iTunes แล้ว: ${item.trackName}`);
+    } catch (err) {
+      setItunesMsg(
+        err instanceof Error ? err.message : 'ดาวน์โหลดรูปปกไม่สำเร็จ',
+      );
+    }
+  }
 
   async function handleSignIn(e: FormEvent) {
     e.preventDefault();
@@ -302,6 +371,60 @@ export default function AdminPage() {
     setBatchMessage('');
   };
 
+  async function enrichBatchMetadata() {
+    const targets = batchItems.filter(
+      (item) => item.status !== 'done' && !item.coverUrl,
+    );
+    if (!targets.length) {
+      setBatchMessage('ทุกเพลงมีปกแล้วหรืออัปโหลดเสร็จแล้ว');
+      return;
+    }
+    setBatchMetaBusy(true);
+    let foundCount = 0;
+
+    for (let i = 0; i < targets.length; i += 1) {
+      const item = targets[i];
+      setBatchMessage(`กำลังหาปก ${i + 1}/${targets.length}: ${item.title}...`);
+      try {
+        const results = await searchItunes(
+          item.title,
+          item.artist === 'Unknown Artist' ? '' : item.artist,
+        );
+        if (results[0]) {
+          const match = results[0];
+          let coverFile: File | null = null;
+          try {
+            coverFile = await fetchCoverAsFile(
+              match.artworkUrl,
+              `${match.trackId}.jpg`,
+            );
+          } catch {
+            // Fallback to direct artworkUrl if blob download fails
+          }
+          foundCount += 1;
+          setBatchItems((prev) =>
+            prev.map((row) =>
+              row.uid === item.uid
+                ? {
+                    ...row,
+                    title: match.trackName,
+                    artist: match.artistName,
+                    coverUrl: match.artworkUrl,
+                    coverFile,
+                  }
+                : row,
+            ),
+          );
+        }
+      } catch {
+        // Ignore single-track lookup error and continue batch
+      }
+    }
+
+    setBatchMetaBusy(false);
+    setBatchMessage(`เติมปกและข้อมูลสำเร็จ ${foundCount}/${targets.length} เพลง`);
+  }
+
   async function uploadBatch() {
     const client = supabase;
     if (!client || !batchItems.length) return;
@@ -331,12 +454,26 @@ export default function AdminPage() {
           .from('audio')
           .getPublicUrl(`${id}.${audioExt}`).data.publicUrl;
 
+        let coverUrl: string | null = item.coverUrl ?? null;
+        if (item.coverFile) {
+          const coverUpload = await client.storage
+            .from('covers')
+            .upload(`${id}.jpg`, item.coverFile, {
+              upsert: true,
+              contentType: item.coverFile.type || 'image/jpeg',
+            });
+          if (!coverUpload.error) {
+            coverUrl = client.storage.from('covers').getPublicUrl(`${id}.jpg`)
+              .data.publicUrl;
+          }
+        }
+
         const insertRes = await client.from('tracks').insert({
           id,
           title: item.title.trim() || item.file.name,
           artist: item.artist.trim() || 'Unknown Artist',
           url,
-          cover_url: null,
+          cover_url: coverUrl,
           lrc_url: null,
         });
         if (insertRes.error) throw insertRes.error;
@@ -368,9 +505,50 @@ export default function AdminPage() {
     setEditTitle(track.title);
     setEditArtist(track.artist);
     setEditCover(null);
+    setEditCoverPreview((prev) => {
+      if (prev) URL.revokeObjectURL(prev);
+      return null;
+    });
     setEditLrc(null);
     setEditMessage('');
     setEditLrcResults([]);
+    setEditItunesResults([]);
+  }
+
+  async function handleSearchEditItunes() {
+    if (!editTitle.trim()) return;
+    setEditItunesBusy(true);
+    setEditItunesResults([]);
+    setEditMessage('');
+    try {
+      const results = await searchItunes(editTitle, editArtist);
+      setEditItunesResults(results);
+      if (!results.length) setEditMessage('ไม่พบเพลงใน iTunes');
+    } catch (err) {
+      setEditMessage(err instanceof Error ? err.message : 'ค้นหา iTunes ไม่สำเร็จ');
+    } finally {
+      setEditItunesBusy(false);
+    }
+  }
+
+  async function applyEditItunesResult(item: ItunesTrack) {
+    setEditTitle(item.trackName);
+    setEditArtist(item.artistName);
+    setEditItunesResults([]);
+    setEditMessage('กำลังดาวน์โหลดรูปปก HD...');
+    try {
+      const file = await fetchCoverAsFile(item.artworkUrl, `${item.trackId}.jpg`);
+      setEditCover(file);
+      setEditCoverPreview((prev) => {
+        if (prev) URL.revokeObjectURL(prev);
+        return URL.createObjectURL(file);
+      });
+      setEditMessage(`ดึงปก HD และข้อมูลจาก iTunes แล้ว: ${item.trackName}`);
+    } catch (err) {
+      setEditMessage(
+        err instanceof Error ? err.message : 'ดาวน์โหลดรูปปกไม่สำเร็จ',
+      );
+    }
   }
 
   async function handleSearchEditLrc() {
@@ -533,6 +711,8 @@ export default function AdminPage() {
       setAudio(null);
       setCover(null);
       setLrc(null);
+      setItunesResults([]);
+      setItunesMsg('');
       setLrcResults([]);
       setLrcSearchMsg('');
       setCoverPreview((prev) => {
@@ -722,6 +902,40 @@ export default function AdminPage() {
                     placeholder="ชื่อศิลปิน"
                   />
                 </label>
+                <div className="lrclib-box">
+                  <button
+                    type="button"
+                    className="admin-outline"
+                    disabled={itunesBusy}
+                    onClick={handleSearchItunes}
+                  >
+                    <Sparkles size={14} />
+                    {itunesBusy
+                      ? 'กำลังค้นหาจาก iTunes...'
+                      : 'ค้นหาปก HD + ชื่อทางการ (iTunes)'}
+                  </button>
+                  {itunesMsg && <p className="form-message">{itunesMsg}</p>}
+                  {itunesResults.length > 0 && (
+                    <div className="itunes-results">
+                      {itunesResults.map((item) => (
+                        <button
+                          key={item.trackId}
+                          type="button"
+                          onClick={() => applyItunesResult(item)}
+                        >
+                          <img src={item.artworkUrl} alt="" />
+                          <span>
+                            <strong>{item.trackName}</strong>
+                            <small>
+                              {item.artistName}
+                              {item.collectionName ? ` • ${item.collectionName}` : ''}
+                            </small>
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
                 <label>
                   ไฟล์เสียง (MP3 / M4A / WAV)
                   <input
@@ -814,35 +1028,44 @@ export default function AdminPage() {
                     <div className="batch-list">
                       {batchItems.map((item) => (
                         <div className="batch-item" key={item.uid}>
-                          <div className="batch-inputs">
-                            <input
-                              value={item.title}
-                              disabled={batchBusy || item.status === 'done'}
-                              onChange={(e) =>
-                                setBatchItems((prev) =>
-                                  prev.map((row) =>
-                                    row.uid === item.uid
-                                      ? { ...row, title: e.target.value }
-                                      : row,
-                                  ),
-                                )
-                              }
-                              placeholder="ชื่อเพลง"
-                            />
-                            <input
-                              value={item.artist}
-                              disabled={batchBusy || item.status === 'done'}
-                              onChange={(e) =>
-                                setBatchItems((prev) =>
-                                  prev.map((row) =>
-                                    row.uid === item.uid
-                                      ? { ...row, artist: e.target.value }
-                                      : row,
-                                  ),
-                                )
-                              }
-                              placeholder="ศิลปิน"
-                            />
+                          <div className="batch-row-head">
+                            <span className="batch-thumb">
+                              {item.coverUrl ? (
+                                <img src={item.coverUrl} alt="" />
+                              ) : (
+                                '♪'
+                              )}
+                            </span>
+                            <div className="batch-inputs">
+                              <input
+                                value={item.title}
+                                disabled={batchBusy || batchMetaBusy || item.status === 'done'}
+                                onChange={(e) =>
+                                  setBatchItems((prev) =>
+                                    prev.map((row) =>
+                                      row.uid === item.uid
+                                        ? { ...row, title: e.target.value }
+                                        : row,
+                                    ),
+                                  )
+                                }
+                                placeholder="ชื่อเพลง"
+                              />
+                              <input
+                                value={item.artist}
+                                disabled={batchBusy || batchMetaBusy || item.status === 'done'}
+                                onChange={(e) =>
+                                  setBatchItems((prev) =>
+                                    prev.map((row) =>
+                                      row.uid === item.uid
+                                        ? { ...row, artist: e.target.value }
+                                        : row,
+                                    ),
+                                  )
+                                }
+                                placeholder="ศิลปิน"
+                              />
+                            </div>
                           </div>
                           <div className="batch-status">
                             <span>
@@ -852,9 +1075,11 @@ export default function AdminPage() {
                                   ? 'กำลังส่ง...'
                                   : item.status === 'error'
                                     ? item.error || 'ผิดพลาด'
-                                    : 'รอคิว'}
+                                    : item.coverUrl
+                                      ? 'พร้อม (มีปก HD)'
+                                      : 'รอคิว'}
                             </span>
-                            {!batchBusy && (
+                            {!batchBusy && !batchMetaBusy && (
                               <button
                                 type="button"
                                 aria-label="ลบออกจากคิว"
@@ -871,16 +1096,29 @@ export default function AdminPage() {
                         </div>
                       ))}
                     </div>
-                    <button
-                      type="button"
-                      className="primary-button"
-                      disabled={batchBusy}
-                      onClick={uploadBatch}
-                    >
-                      {batchBusy
-                        ? 'กำลังอัปโหลดชุดเพลง...'
-                        : `อัปโหลดทั้งหมด (${batchItems.filter((x) => x.status !== 'done').length} เพลง)`}
-                    </button>
+                    <div className="batch-actions">
+                      <button
+                        type="button"
+                        className="admin-outline"
+                        disabled={batchBusy || batchMetaBusy}
+                        onClick={enrichBatchMetadata}
+                      >
+                        <Sparkles size={15} />
+                        {batchMetaBusy
+                          ? 'กำลังเติมปก...'
+                          : 'เติมปก + ชื่ออัตโนมัติ (iTunes)'}
+                      </button>
+                      <button
+                        type="button"
+                        className="primary-button"
+                        disabled={batchBusy || batchMetaBusy}
+                        onClick={uploadBatch}
+                      >
+                        {batchBusy
+                          ? 'กำลังอัปโหลดชุดเพลง...'
+                          : `อัปโหลดทั้งหมด (${batchItems.filter((x) => x.status !== 'done').length} เพลง)`}
+                      </button>
+                    </div>
                   </>
                 )}
                 {batchMessage && <p className="form-message">{batchMessage}</p>}
@@ -997,14 +1235,58 @@ export default function AdminPage() {
                   onChange={(e) => setEditArtist(e.target.value)}
                 />
               </label>
+              <button
+                type="button"
+                className="admin-outline"
+                disabled={editItunesBusy}
+                onClick={handleSearchEditItunes}
+              >
+                <Sparkles size={14} />
+                {editItunesBusy
+                  ? 'กำลังค้นหาจาก iTunes...'
+                  : 'ค้นหาปก HD + ชื่อทางการ (iTunes)'}
+              </button>
+              {editItunesResults.length > 0 && (
+                <div className="itunes-results">
+                  {editItunesResults.map((item) => (
+                    <button
+                      key={item.trackId}
+                      type="button"
+                      onClick={() => applyEditItunesResult(item)}
+                    >
+                      <img src={item.artworkUrl} alt="" />
+                      <span>
+                        <strong>{item.trackName}</strong>
+                        <small>
+                          {item.artistName}
+                          {item.collectionName ? ` • ${item.collectionName}` : ''}
+                        </small>
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              )}
               <label>
                 เปลี่ยนรูปปก <span className="optional">(ไม่บังคับ)</span>
                 <input
                   type="file"
                   accept="image/*"
-                  onChange={pick(setEditCover)}
+                  onChange={handleEditCoverChange}
                 />
               </label>
+              {editCoverPreview && (
+                <img
+                  src={editCoverPreview}
+                  alt="ตัวอย่างรูปปกใหม่"
+                  style={{
+                    width: 84,
+                    height: 84,
+                    objectFit: 'cover',
+                    borderRadius: 10,
+                    border: '1px solid #363646',
+                  }}
+                />
+              )}
               <label>
                 เปลี่ยนเนื้อเพลง LRC <span className="optional">(ไม่บังคับ)</span>
                 <input

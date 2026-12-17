@@ -8,7 +8,7 @@ export type LrcLibResult = {
   plainLyrics: string | null;
 };
 
-function cleanTrackTitle(raw: string): string {
+export function cleanTrackTitle(raw: string): string {
   const cleaned = raw
     .replace(
       /[\[\(\{「『【][^\]\)\}」』】]*(?:official|mv|m\/v|video|audio|lyric|ver\.?|version|live|cover|prod\.?|ost|sped up|slowed)[^\]\)\}」』】]*[\]\)\}」』】]/gi,
@@ -23,7 +23,7 @@ function cleanTrackTitle(raw: string): string {
   return cleaned || raw.trim();
 }
 
-function cleanArtistName(raw?: string): string {
+export function cleanArtistName(raw?: string): string {
   if (!raw) return '';
   const cleaned = raw
     .replace(/[\[\(\{][^\]\)\}]*(?:feat\.?|ft\.?)[^\]\)\}]*[\]\)\}]/gi, '')
