@@ -664,16 +664,18 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 }
 
 .full-player {
-  min-height: 100svh;
+  min-height: 100dvh;
   color: #fff;
   position: relative;
-  overflow: hidden;
-  padding: max(12px, env(safe-area-inset-top)) 20px max(28px, env(safe-area-inset-bottom));
+  overflow-x: clip;
+  padding: calc(72px + env(safe-area-inset-top)) 20px max(28px, env(safe-area-inset-bottom));
 }
 
 .player-backdrop {
-  position: absolute;
+  position: fixed;
   inset: -35px;
+  z-index: 0;
+  pointer-events: none;
   background-position: center;
   background-size: cover;
   background-repeat: no-repeat;
@@ -683,42 +685,56 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   backdrop-filter: blur(35px);
 }
 
-.full-player-header, .player-main {
+.player-main {
   position: relative;
   z-index: 1;
   max-width: 620px;
   margin: auto;
+  padding: 18px 0 40px;
 }
 
 .full-player-header {
-  height: 70px;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 40;
+  padding: max(10px, env(safe-area-inset-top)) 16px 10px;
+  background: linear-gradient(180deg, rgba(8, 9, 13, 0.92) 0%, rgba(8, 9, 13, 0.65) 70%, transparent 100%);
+  backdrop-filter: blur(10px);
+}
+
+.full-player-header-inner {
+  max-width: 620px;
+  margin: 0 auto;
+  height: 48px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   font-weight: 700;
-  padding-top: env(safe-area-inset-top);
 }
 
-.full-player-header a, .full-player-header button {
-  color: #fff;
-  padding: 10px;
-  width: 46px;
-  height: 46px;
+.player-back-btn {
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
-  background: #11121bcc;
-  border: 1px solid #ffffff44;
+  background: #141520d9;
+  border: 1px solid #ffffff38;
+  color: #fff;
   display: grid;
   place-items: center;
-  box-shadow: 0 5px 18px #0008;
-  z-index: 5;
+  box-shadow: 0 4px 16px #0008;
+  flex-shrink: 0;
 }
 
-.full-player-header a:hover {
+.player-back-btn:hover {
   background: #ffffff2b;
 }
 
-.player-main {
-  padding: 18px 0 40px;
+.player-header-spacer {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
 }
 
 .large-cover {
@@ -950,6 +966,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 }
 
 .lyrics-panel {
+  position: relative;
   margin-top: 26px;
   background: color-mix(in srgb, var(--player-accent, #7c3aed) 24%, #0f1018);
   border: 1px solid #ffffff14;

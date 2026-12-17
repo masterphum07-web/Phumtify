@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { FormEvent, useEffect, useRef, useState } from 'react';
 import {
   ArrowLeft,
@@ -27,6 +28,7 @@ import { formatCountdown } from '../../components/global-player';
 const SLEEP_OPTIONS = [15, 30, 45, 60];
 
 export default function PlayerPage() {
+  const router = useRouter();
   const track = usePlayerStore((s) => s.currentTrack);
   const playing = usePlayerStore((s) => s.isPlaying);
   const shuffle = usePlayerStore((s) => s.isShuffle);
@@ -130,8 +132,16 @@ export default function PlayerPage() {
   }, [track]);
 
   useEffect(() => {
-    const el = lyricRef.current?.querySelector<HTMLElement>('[data-active="true"]');
-    el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    const container = lyricRef.current;
+    if (!container || activeIndex < 0) return;
+    const el = container.querySelector<HTMLElement>('[data-active="true"]');
+    if (!el) return;
+    const elTop =
+      el.getBoundingClientRect().top -
+      container.getBoundingClientRect().top +
+      container.scrollTop;
+    const targetTop = elTop - container.clientHeight / 2 + el.clientHeight / 2;
+    container.scrollTo({ top: Math.max(0, targetTop), behavior: 'smooth' });
   }, [activeIndex]);
 
   const handleAutoFetchLyrics = async () => {
@@ -205,11 +215,20 @@ export default function PlayerPage() {
         }
       />
       <header className="full-player-header">
-        <Link href="/" aria-label="กลับหน้าหลัก">
-          <ArrowLeft size={25} />
-        </Link>
-        <span>กำลังเล่น</span>
-        <span />
+        <div className="full-player-header-inner">
+          <button
+            type="button"
+            className="player-back-btn"
+            aria-label="ย้อนกลับ"
+            onClick={() =>
+              window.history.length > 1 ? router.back() : router.push('/')
+            }
+          >
+            <ArrowLeft size={22} />
+          </button>
+          <span>กำลังเล่น</span>
+          <span className="player-header-spacer" aria-hidden="true" />
+        </div>
       </header>
       <section className="player-main">
         <div className={`large-cover ${fresh?.coverUrl ? 'has-image' : 'no-cover'}`}>
